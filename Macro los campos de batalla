@@ -1,0 +1,72 @@
+-- LLAVE: 998
+local CorrectKey = "998"
+
+local function ActivarMacroTech()
+    local Player = game.Players.LocalPlayer
+    local Character = Player.Character or Player.CharacterAdded:Wait()
+    local Root = Character:WaitForChild("HumanoidRootPart")
+    local UIS = game:GetService("UserInputService")
+    
+    -- INTERFAZ TECH AZUL (IGUAL A IMG_0913)
+    local TechGui = Instance.new("ScreenGui", game.CoreGui)
+    
+    local TimerLabel = Instance.new("TextLabel", TechGui)
+    TimerLabel.Size = UDim2.new(0, 80, 0, 35)
+    TimerLabel.Position = UDim2.new(0.1, 0, 0.35, 0)
+    TimerLabel.Text = "0.40" -- El delay del macro
+    TimerLabel.BackgroundColor3 = Color3.fromRGB(100, 150, 255)
+    TimerLabel.TextColor3 = Color3.white
+    TimerLabel.Font = Enum.Font.GothamBold
+
+    local StatusBtn = Instance.new("TextButton", TechGui)
+    StatusBtn.Size = UDim2.new(0, 80, 0, 35)
+    StatusBtn.Position = UDim2.new(0.1, 0, 0.41, 0)
+    StatusBtn.Text = "On"
+    StatusBtn.BackgroundColor3 = Color3.fromRGB(100, 150, 255)
+    StatusBtn.TextColor3 = Color3.white
+
+    local MacroEncendido = true
+    StatusBtn.MouseButton1Click:Connect(function()
+        MacroEncendido = not MacroEncendido
+        StatusBtn.Text = MacroEncendido and "On" or "Off"
+        StatusBtn.BackgroundColor3 = MacroEncendido and Color3.fromRGB(100, 150, 255) or Color3.fromRGB(200, 50, 50)
+    end)
+
+    -- EL MOTOR DEL MACRO (DASH MEJORADO)
+    UIS.InputBegan:Connect(function(input, chat)
+        if chat then return end
+        if MacroEncendido and input.KeyCode == Enum.KeyCode.Q then -- Se activa al usar el Dash (Q)
+            task.wait(0.01) -- Ajuste de micro-segundos para el "Tech"
+            local BV = Instance.new("BodyVelocity", Root)
+            BV.MaxForce = Vector3.new(1, 0, 1) * 500000
+            BV.Velocity = Root.CFrame.LookVector * 180 -- Velocidad del deslizamiento
+            task.wait(0.12) -- Duración del impulso
+            BV:Destroy()
+        end
+    end)
+end
+
+-- ENTRADA LIMPIA
+local SG = Instance.new("ScreenGui", game.CoreGui)
+local F = Instance.new("Frame", SG)
+F.Size = UDim2.new(0, 200, 0, 100)
+F.Position = UDim2.new(0.5, -100, 0.5, -50)
+F.BackgroundColor3 = Color3.new(0,0,0)
+
+local T = Instance.new("TextBox", F)
+T.Size = UDim2.new(0.8, 0, 0.4, 0)
+T.Position = UDim2.new(0.1, 0, 0.1, 0)
+T.PlaceholderText = "Key: 998"
+
+local B = Instance.new("TextButton", F)
+B.Size = UDim2.new(0.8, 0, 0.3, 0)
+B.Position = UDim2.new(0.1, 0, 0.6, 0)
+B.Text = "ACTIVAR MACRO"
+B.BackgroundColor3 = Color3.fromRGB(0, 100, 255)
+
+B.MouseButton1Click:Connect(function()
+    if T.Text == CorrectKey then
+        SG:Destroy()
+        ActivarMacroTech()
+    end
+end)
